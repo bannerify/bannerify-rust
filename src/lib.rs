@@ -9,6 +9,6 @@ mod video;
 
 pub use client::{Client, ClientBuilder};
 pub use error::Error;
-pub use signed_url::{VideoSignedUrlOptions, VideoUrlFormat};
+pub use signed_url::{ImageSignedUrlOptions, VideoSignedUrlOptions, VideoUrlFormat};
 pub use types_gen::*;
 pub use video::{CreatedVideo, VideoEvent, VideoEvents};

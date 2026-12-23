@@ -1,7 +1,9 @@
 //! The vectors come from the JavaScript `URLSearchParams`, which the server uses to verify a
 //! signed URL.
 
-use bannerify::{Client, CreateImageOptions, Modification, VideoSignedUrlOptions, VideoUrlFormat};
+use bannerify::{
+    Client, ImageSignedUrlOptions, Modification, VideoSignedUrlOptions, VideoUrlFormat,
+};
 use serde_json::Value;
 
 fn vectors() -> Value {
@@ -40,10 +42,12 @@ fn image_urls_match_the_golden_urls() {
     let client = client(&vectors);
 
     for golden in vectors["golden"].as_array().unwrap() {
-        let options = CreateImageOptions {
+        let options = ImageSignedUrlOptions {
             format: serde_json::from_value(golden["format"].clone()).unwrap(),
             modifications: modifications(golden),
-            ..Default::default()
+            quality: serde_json::from_value(golden["quality"].clone()).unwrap(),
+            frame: serde_json::from_value(golden["frame"].clone()).unwrap(),
+            no_cache: golden["nocache"].as_bool().unwrap(),
         };
         let url =
             client.generate_image_signed_url(golden["templateId"].as_str().unwrap(), &options);

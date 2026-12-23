@@ -5,7 +5,22 @@ use std::collections::BTreeMap;
 use hmac::{Hmac, KeyInit, Mac};
 use sha2::{Digest, Sha256};
 
-use crate::{Client, CreateImageOptions, Modification};
+use crate::{Client, ImageFormat, Modification};
+
+/// The optional values of [`Client::generate_image_signed_url`].
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ImageSignedUrlOptions {
+    /// The values to change in the template.
+    pub modifications: Vec<Modification>,
+    /// PNG when not set.
+    pub format: Option<ImageFormat>,
+    /// The encoder quality of JPEG and WebP, from 1 to 100.
+    pub quality: Option<i64>,
+    /// For a video template: the frame of the video to draw, from 0.
+    pub frame: Option<i64>,
+    /// Render the image again at every request.
+    pub no_cache: bool,
+}
 
 /// What the URL of a video answers with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,7 +49,7 @@ impl Client {
     pub fn generate_image_signed_url(
         &self,
         template_id: &str,
-        options: &CreateImageOptions,
+        options: &ImageSignedUrlOptions,
     ) -> String {
         let mut params = BTreeMap::new();
         if let Some(format) = &options.format {
@@ -42,6 +57,12 @@ impl Client {
         }
         if let Some(quality) = options.quality {
             params.insert("quality", quality.to_string());
+        }
+        if let Some(frame) = options.frame {
+            params.insert("frame", frame.to_string());
+        }
+        if options.no_cache {
+            params.insert("nocache", "true".to_owned());
         }
         self.signed_url(template_id, &options.modifications, params)
     }

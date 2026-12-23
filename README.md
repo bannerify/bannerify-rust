@@ -178,12 +178,12 @@ async fn example(client: &Client) -> Result<(), bannerify::Error> {
 A signed URL renders when it is opened, without a request from your server. The API key signs it and is not part of it.
 
 ```rust,no_run
-use bannerify::{Client, CreateImageOptions, Modification, VideoSignedUrlOptions, VideoUrlFormat};
+use bannerify::{Client, ImageSignedUrlOptions, Modification, VideoSignedUrlOptions, VideoUrlFormat};
 
 fn example(client: &Client) {
     let image = client.generate_image_signed_url(
         "tpl_xxxxxxxxx",
-        &CreateImageOptions {
+        &ImageSignedUrlOptions {
             modifications: vec![Modification {
                 text: Some("Hi, Ada".into()),
                 ..Modification::new("title")
