@@ -2,6 +2,31 @@
 
 use serde::{Deserialize, Serialize};
 
+/// A `Caption`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Caption {
+    /// When it comes in, in seconds
+    #[serde(rename = "start")]
+    pub start: f64,
+    /// When it goes out, in seconds
+    #[serde(rename = "end")]
+    pub end: f64,
+    /// The `text` of `Caption`.
+    #[serde(rename = "text")]
+    pub text: String,
+}
+
+impl Caption {
+    /// A value with the required fields, and no other.
+    pub fn new(start: f64, end: f64, text: impl Into<String>) -> Self {
+        Self {
+            start,
+            end,
+            text: text.into(),
+        }
+    }
+}
+
 /// A name, or a `TableColumn`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -304,6 +329,10 @@ pub struct Modification {
     /// Show or hide the layer. It works on every layer type.
     #[serde(rename = "visible", skip_serializing_if = "Option::is_none", default)]
     pub visible: Option<bool>,
+    /// The captions that a text layer shows in a video, in place of its text. Each one has the
+    /// look and the animations of the layer. An image template ignores it.
+    #[serde(rename = "captions", skip_serializing_if = "Option::is_none", default)]
+    pub captions: Option<Vec<Caption>>,
     /// The rating of a star layer. 0 shows no star.
     #[serde(rename = "star", skip_serializing_if = "Option::is_none", default)]
     pub star: Option<f64>,
@@ -344,6 +373,7 @@ impl Modification {
             barcode: None,
             qrcode: None,
             visible: None,
+            captions: None,
             star: None,
             rows: None,
             columns: None,
