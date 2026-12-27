@@ -157,10 +157,10 @@ impl Client {
         self.receive_json(request).await
     }
 
-    /// Beta. Read a video of `POST /v1/templates/renderVideo` by its id: its status, and its
-    /// URL once it is done. With `stream=true` the answer is the stream of its events, from the
-    /// latest one, as `renderVideo` sends them. Use it to wait for a video again after the
-    /// connection dropped.
+    /// Read a video of `POST /v1/templates/renderVideo` by its id: its status, and its URL once
+    /// it is done. With `stream=true` the answer is the stream of its events, from the latest
+    /// one, as `renderVideo` sends them. Use it to wait for a video again after the connection
+    /// dropped.
     ///
     /// `GET /v1/videos/{id}`
     pub async fn get_video(&self, id: &str) -> Result<Video, Error> {

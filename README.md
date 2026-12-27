@@ -238,7 +238,7 @@ let client = Client::builder("YOUR_API_KEY")
 | `generate_image_signed_url` | `GET /v1/templates/signedurl` | The URL of an image that renders when it is opened. |
 | `generate_video_signed_url` | `GET /v1/templates/signedurl` | The URL of a video that plays without a request from your server. |
 | `get_template` | `GET /v1/templates/{id}` | Return one template with its layers. |
-| `get_video` | `GET /v1/videos/{id}` | Beta. Read a video of `POST /v1/templates/renderVideo` by its id: its status, and its URL once it is done. |
+| `get_video` | `GET /v1/videos/{id}` | Read a video of `POST /v1/templates/renderVideo` by its id: its status, and its URL once it is done. |
 | `list_templates` | `GET /v1/templates` | List the templates of the workspace that owns the API key. |
 | `render_video` | `POST /v1/templates/renderVideo` | Render a video and stream its events. |
 | `render_and_wait_video` | `POST /v1/templates/renderVideo` | Render a video and return its URL. |
