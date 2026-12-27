@@ -195,15 +195,15 @@ fn example(client: &Client) {
     );
     println!(r#"<img src="{image}">"#);
 
-    // The video link: an HLS playlist that starts to play while the video renders. Safari
-    // plays HLS in a <video>; other browsers need a player such as hls.js.
-    let playlist = client.generate_video_signed_url("tpl_xxxxxxxxx", &Default::default());
+    // The video link: an MP4 that starts to play while the video renders, in the <video> tag of
+    // every browser.
+    let video = client.generate_video_signed_url("tpl_xxxxxxxxx", &Default::default());
 
-    // A redirect to the MP4, for videos of up to 15 seconds.
-    let mp4 = client.generate_video_signed_url(
+    // The same video as an HLS playlist, for a player that needs one.
+    let playlist = client.generate_video_signed_url(
         "tpl_xxxxxxxxx",
         &VideoSignedUrlOptions {
-            format: Some(VideoUrlFormat::Mp4),
+            format: Some(VideoUrlFormat::M3u8),
             ..Default::default()
         },
     );

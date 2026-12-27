@@ -25,9 +25,9 @@ pub struct ImageSignedUrlOptions {
 /// What the URL of a video answers with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VideoUrlFormat {
-    /// The video link: an HLS playlist that starts to play while the video renders.
+    /// The same video as an HLS playlist, for a player that needs one.
     M3u8,
-    /// A redirect to the MP4 once it rendered, for videos of up to 15 seconds.
+    /// The video link: an MP4 that starts to play while the video renders, in every browser.
     Mp4,
 }
 
@@ -36,7 +36,7 @@ pub enum VideoUrlFormat {
 pub struct VideoSignedUrlOptions {
     /// The values to change in the template.
     pub modifications: Vec<Modification>,
-    /// The video link ([`VideoUrlFormat::M3u8`]) when not set.
+    /// The video link ([`VideoUrlFormat::Mp4`]) when not set.
     pub format: Option<VideoUrlFormat>,
     /// Render the video again, even when the same one rendered before.
     pub no_cache: bool,
