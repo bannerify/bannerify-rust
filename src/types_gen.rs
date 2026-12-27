@@ -66,10 +66,11 @@ pub struct CreateImageOptions {
     /// png.
     #[serde(rename = "quality", skip_serializing_if = "Option::is_none")]
     pub quality: Option<i64>,
-    /// The values to change in the template, as an array of modifications. Each modification
-    /// names a layer and sets one or more fields, and a layer without a modification keeps the
-    /// values from the template. An object keyed by layer name and a JSON string of either
-    /// shape also work. See <https://bannerify.co/docs/essentials/modifications>.
+    /// The values to change in the template. In an object, each key is the name of a layer, and
+    /// its value is the main value of the layer, or an object with several fields. In an array,
+    /// each item is a modification with a name. A JSON string of either shape also works. A
+    /// layer without a modification keeps the values of the template. See
+    /// <https://bannerify.co/docs/essentials/modifications>.
     #[serde(rename = "modifications", skip_serializing_if = "Vec::is_empty")]
     pub modifications: Vec<Modification>,
 }
@@ -78,10 +79,11 @@ pub struct CreateImageOptions {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CreatePdfOptions {
-    /// The values to change in the template, as an array of modifications. Each modification
-    /// names a layer and sets one or more fields, and a layer without a modification keeps the
-    /// values from the template. An object keyed by layer name and a JSON string of either
-    /// shape also work. See <https://bannerify.co/docs/essentials/modifications>.
+    /// The values to change in the template. In an object, each key is the name of a layer, and
+    /// its value is the main value of the layer, or an object with several fields. In an array,
+    /// each item is a modification with a name. A JSON string of either shape also works. A
+    /// layer without a modification keeps the values of the template. See
+    /// <https://bannerify.co/docs/essentials/modifications>.
     #[serde(rename = "modifications", skip_serializing_if = "Vec::is_empty")]
     pub modifications: Vec<Modification>,
 }
@@ -97,10 +99,11 @@ pub struct CreateStoredImageOptions {
     /// png.
     #[serde(rename = "quality", skip_serializing_if = "Option::is_none")]
     pub quality: Option<i64>,
-    /// The values to change in the template, as an array of modifications. Each modification
-    /// names a layer and sets one or more fields, and a layer without a modification keeps the
-    /// values from the template. An object keyed by layer name and a JSON string of either
-    /// shape also work. See <https://bannerify.co/docs/essentials/modifications>.
+    /// The values to change in the template. In an object, each key is the name of a layer, and
+    /// its value is the main value of the layer, or an object with several fields. In an array,
+    /// each item is a modification with a name. A JSON string of either shape also works. A
+    /// layer without a modification keeps the values of the template. See
+    /// <https://bannerify.co/docs/essentials/modifications>.
     #[serde(rename = "modifications", skip_serializing_if = "Vec::is_empty")]
     pub modifications: Vec<Modification>,
     /// Save the file to your own S3-compatible bucket. Without it, Bannerify saves the file in
@@ -117,16 +120,21 @@ pub struct CreateStoredImageResponse {
     /// The public URL of the generated image.
     #[serde(rename = "url")]
     pub url: String,
+    /// What the render did not use of the modifications, such as a layer name with a typing
+    /// error. It is empty when it used all of them, and it holds 20 warnings at most.
+    #[serde(rename = "warnings")]
+    pub warnings: Vec<ModificationWarning>,
 }
 
 /// The optional values of `Client::create_stored_pdf`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CreateStoredPdfOptions {
-    /// The values to change in the template, as an array of modifications. Each modification
-    /// names a layer and sets one or more fields, and a layer without a modification keeps the
-    /// values from the template. An object keyed by layer name and a JSON string of either
-    /// shape also work. See <https://bannerify.co/docs/essentials/modifications>.
+    /// The values to change in the template. In an object, each key is the name of a layer, and
+    /// its value is the main value of the layer, or an object with several fields. In an array,
+    /// each item is a modification with a name. A JSON string of either shape also works. A
+    /// layer without a modification keeps the values of the template. See
+    /// <https://bannerify.co/docs/essentials/modifications>.
     #[serde(rename = "modifications", skip_serializing_if = "Vec::is_empty")]
     pub modifications: Vec<Modification>,
     /// Save the generated file to your own S3-compatible bucket instead of Bannerify storage.
@@ -142,6 +150,10 @@ pub struct CreateStoredPdfResponse {
     /// The public URL of the generated PDF.
     #[serde(rename = "url")]
     pub url: String,
+    /// What the render did not use of the modifications, such as a layer name with a typing
+    /// error. It is empty when it used all of them, and it holds 20 warnings at most.
+    #[serde(rename = "warnings")]
+    pub warnings: Vec<ModificationWarning>,
 }
 
 /// The workspace of the API key.
@@ -178,19 +190,23 @@ pub struct GetTemplateResponse {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct GetTemplateResponseLayer {
-    /// The name of the layer
-    #[serde(rename = "name")]
-    pub name: String,
     /// The id of the layer
     #[serde(rename = "id")]
     pub id: String,
+    /// The name of the layer
+    #[serde(rename = "name")]
+    pub name: String,
     /// The type of the layer
     #[serde(rename = "type")]
     pub r#type: String,
-    /// The modification field that fits the layer: text for a text layer, src for an image
-    /// layer, and null for any other type.
-    #[serde(rename = "suggestInput")]
-    pub suggest_input: Option<String>,
+    /// The fields of a modification that change the layer. The first one is the main field,
+    /// which value sets.
+    #[serde(rename = "fields")]
+    pub fields: Vec<String>,
+    /// The value of the main field in the template, such as the text of a text layer. It is
+    /// null when the layer has none, and for an image that is a data URL.
+    #[serde(rename = "value")]
+    pub value: serde_json::Value,
     /// Whether the layer is meant to change from one render to the next. Texts, images and
     /// codes are fields unless someone turned that off in the editor, and decorative shapes are
     /// not. A request can still change a layer that is not a field.
@@ -256,12 +272,17 @@ pub struct ListTemplatesItemLayer {
     /// The type of the layer
     #[serde(rename = "type")]
     pub r#type: String,
-    /// The modification field that fits the layer: text for a text layer, src for an image
-    /// layer, and null for any other type.
-    #[serde(rename = "suggestInput")]
-    pub suggest_input: Option<String>,
-    /// Whether the layer is meant to change from one render to the next. See the layers of GET
-    /// /v1/templates/{id}.
+    /// The fields of a modification that change the layer. The first one is the main field,
+    /// which value sets.
+    #[serde(rename = "fields")]
+    pub fields: Vec<String>,
+    /// The value of the main field in the template, such as the text of a text layer. It is
+    /// null when the layer has none, and for an image that is a data URL.
+    #[serde(rename = "value")]
+    pub value: serde_json::Value,
+    /// Whether the layer is meant to change from one render to the next. Texts, images and
+    /// codes are fields unless someone turned that off in the editor, and decorative shapes are
+    /// not. A request can still change a layer that is not a field.
     #[serde(rename = "isField")]
     pub is_field: bool,
 }
@@ -281,13 +302,18 @@ pub struct ListTemplatesOptions {
 }
 
 /// A change to one layer of the template for one render. A field that does not fit the
-/// layer is ignored.
+/// layer changes nothing, and the answer has a warning.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Modification {
-    /// The name of the layer to change. The match is exact and case-sensitive, and a name that
-    /// no layer has is ignored.
+    /// The name of the layer to change. The match is exact and case-sensitive. A name that no
+    /// layer has changes nothing, and the answer has a warning.
     #[serde(rename = "name")]
     pub name: String,
+    /// The main value of the layer, whatever its type: the text of a text layer, the URL of an
+    /// image layer, the content of a QR code, the rows of a table, and so on. A boolean shows
+    /// or hides the layer.
+    #[serde(rename = "value", skip_serializing_if = "Option::is_none", default)]
+    pub value: Option<serde_json::Value>,
     /// The color of a text, link, icon or star layer, for example #ff5733. Other layers ignore
     /// it.
     #[serde(rename = "color", skip_serializing_if = "Option::is_none", default)]
@@ -363,6 +389,7 @@ impl Modification {
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             name: name.into(),
+            value: None,
             color: None,
             background: None,
             size: None,
@@ -380,6 +407,50 @@ impl Modification {
             title: None,
             date: None,
             values: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ModificationWarning {
+    /// LAYER_NOT_FOUND: no layer of the template has the name. FIELD_IGNORED: the layer does
+    /// not use the field, or its value does not fit.
+    #[serde(rename = "code")]
+    pub code: ModificationWarningCode,
+    /// The name of the modification.
+    #[serde(rename = "name")]
+    pub name: String,
+    /// The field that the render did not use.
+    #[serde(rename = "field", skip_serializing_if = "Option::is_none", default)]
+    pub field: Option<String>,
+    /// What to change in the request.
+    #[serde(rename = "message")]
+    pub message: String,
+}
+
+/// One of `LAYER_NOT_FOUND`, `FIELD_IGNORED`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum ModificationWarningCode {
+    /// `LAYER_NOT_FOUND`
+    #[serde(rename = "LAYER_NOT_FOUND")]
+    LayerNotFound,
+    /// `FIELD_IGNORED`
+    #[serde(rename = "FIELD_IGNORED")]
+    FieldIgnored,
+    /// A value that this version of the SDK does not know.
+    #[serde(untagged)]
+    Other(String),
+}
+
+impl ModificationWarningCode {
+    /// The value as the API spells it.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::LayerNotFound => "LAYER_NOT_FOUND",
+            Self::FieldIgnored => "FIELD_IGNORED",
+            Self::Other(value) => value,
         }
     }
 }

@@ -9,7 +9,7 @@ use reqwest::{Method, Response, StatusCode};
 use serde::{Deserialize, Serialize};
 
 use crate::client::path_segment;
-use crate::{Client, Error, Modification, VideoStatus};
+use crate::{Client, Error, Modification, ModificationWarning, VideoStatus};
 
 /// The waits before each new read of a video whose stream dropped.
 const RECONNECT_DELAYS: [Duration; 4] = [
@@ -28,6 +28,9 @@ pub enum VideoEvent {
     Created {
         /// The id of the video.
         id: String,
+        /// What the render does not use of the modifications.
+        #[serde(default)]
+        warnings: Vec<ModificationWarning>,
     },
     /// The render waits in line.
     Queued {
@@ -69,6 +72,9 @@ pub struct CreatedVideo {
     pub id: String,
     /// [`VideoStatus::Queued`].
     pub status: VideoStatus,
+    /// What the render does not use of the modifications.
+    #[serde(default)]
+    pub warnings: Vec<ModificationWarning>,
 }
 
 #[derive(Serialize)]
@@ -200,7 +206,7 @@ impl Follower {
         loop {
             if let Some(data) = self.next_data() {
                 let event = parse_event(&data)?;
-                if let VideoEvent::Created { id } = &event {
+                if let VideoEvent::Created { id, .. } = &event {
                     self.id = Some(id.clone());
                 }
                 return Ok(event);

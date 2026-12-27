@@ -40,7 +40,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-A `Modification` names a layer and sets the fields that change. Build it with `Modification::new` and the fields you need.
+A `Modification` names a layer and sets the fields that change. Build it with `Modification::new` and the fields you need. `value` sets the main value of a layer, whatever its type.
+
+The answers of `create_stored_image`, `create_stored_pdf` and the video methods have `warnings`: what the render did not use of the modifications.
 
 ## PDFs, stored files and templates
 
@@ -138,7 +140,7 @@ async fn example(client: &Client) -> Result<(), bannerify::Error> {
     let mut events = client.render_video("tpl_xxxxxxxxx", &[]);
     while let Some(event) = events.next().await {
         match event? {
-            VideoEvent::Created { id } => println!("video {id}"),
+            VideoEvent::Created { id, .. } => println!("video {id}"),
             VideoEvent::Queued { ahead } => println!("{ahead} renders wait before it"),
             VideoEvent::Progress { progress, .. } => println!("{:.0}%", progress * 100.0),
             VideoEvent::Done { url } => println!("{url}"),
@@ -237,7 +239,7 @@ let client = Client::builder("YOUR_API_KEY")
 | `get_info` | `GET /v1/info` | Return the id, name, and creation date of the workspace that owns the API key. |
 | `generate_image_signed_url` | `GET /v1/templates/signedurl` | The URL of an image that renders when it is opened. |
 | `generate_video_signed_url` | `GET /v1/templates/signedurl` | The URL of a video that plays without a request from your server. |
-| `get_template` | `GET /v1/templates/{id}` | Return one template with its layers. |
+| `get_template` | `GET /v1/templates/{id}` | Return one template with its layers: the name, the fields that a modification can change, and the value of each. |
 | `get_video` | `GET /v1/videos/{id}` | Read a video of `POST /v1/templates/renderVideo` by its id: its status, and its URL once it is done. |
 | `list_templates` | `GET /v1/templates` | List the templates of the workspace that owns the API key. |
 | `render_video` | `POST /v1/templates/renderVideo` | Render a video and stream its events. |

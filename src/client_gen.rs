@@ -147,7 +147,8 @@ impl Client {
         self.receive_json(request).await
     }
 
-    /// Return one template with its layers. Use the layer names as the name of a modification.
+    /// Return one template with its layers: the name, the fields that a modification can
+    /// change, and the value of each.
     ///
     /// `GET /v1/templates/{id}`
     pub async fn get_template(&self, id: &str) -> Result<GetTemplateResponse, Error> {
@@ -171,7 +172,8 @@ impl Client {
     }
 
     /// List the templates of the workspace that owns the API key. Add includeLayers to get the
-    /// layers of each template, with the names that modifications use.
+    /// layers of each template, with the fields that a modification can change and their
+    /// values.
     ///
     /// `GET /v1/templates`
     pub async fn list_templates(

@@ -23,7 +23,10 @@ fn done() -> VideoEvent {
 }
 
 fn created() -> VideoEvent {
-    VideoEvent::Created { id: "vid_1".into() }
+    VideoEvent::Created {
+        id: "vid_1".into(),
+        warnings: Vec::new(),
+    }
 }
 
 fn sse(events: &[&str]) -> ResponseTemplate {
