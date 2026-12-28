@@ -310,26 +310,10 @@ pub struct Modification {
     #[serde(rename = "name")]
     pub name: String,
     /// The main value of the layer, whatever its type: the text of a text layer, the URL of an
-    /// image layer, the content of a QR code, the rows of a table, and so on. A boolean shows
-    /// or hides the layer.
+    /// image layer, the content of a QR code, the rows of a table, the fill color of a frame,
+    /// and so on. A boolean shows or hides the layer.
     #[serde(rename = "value", skip_serializing_if = "Option::is_none", default)]
     pub value: Option<serde_json::Value>,
-    /// The color of a text, link, icon or star layer, for example #ff5733. Other layers ignore
-    /// it.
-    #[serde(rename = "color", skip_serializing_if = "Option::is_none", default)]
-    pub color: Option<String>,
-    /// The fill color of a frame, image, rectangle or oval layer, or of the box behind a text
-    /// or link layer, for example #ff5733. It replaces a gradient or an image fill.
-    #[serde(
-        rename = "background",
-        skip_serializing_if = "Option::is_none",
-        default
-    )]
-    pub background: Option<String>,
-    /// The font size of a text or link layer, in pixels. A layer whose text shrinks to fit
-    /// starts from this size.
-    #[serde(rename = "size", skip_serializing_if = "Option::is_none", default)]
-    pub size: Option<f64>,
     /// The icon of an icon layer: an Iconoir name such as CheckCircle, or a set and a name such
     /// as lucide:heart.
     #[serde(rename = "icon", skip_serializing_if = "Option::is_none", default)]
@@ -382,9 +366,10 @@ pub struct Modification {
     /// not have is ignored.
     #[serde(rename = "values", skip_serializing_if = "Option::is_none", default)]
     pub values: Option<std::collections::BTreeMap<String, serde_json::Value>>,
-    /// CSS properties of a Stack, Grid, text, image, frame, link, clip, icon or star. Only
-    /// supplied properties change. A null removes a property. Lengths given as numbers are in
-    /// pixels.
+    /// The look of a layer, as CSS properties: color, fontSize, backgroundColor and so on. A
+    /// text, link, image, frame, clip, icon, star, table, Stack and Grid take it, each with the
+    /// properties that show on it. Only supplied properties change. A null removes a property.
+    /// Lengths given as numbers are in pixels.
     #[serde(rename = "style", skip_serializing_if = "Option::is_none", default)]
     pub style: Option<std::collections::BTreeMap<String, serde_json::Value>>,
     /// Repeat the single design inside a Stack or Grid for each object. Keys name text, inline
@@ -406,9 +391,6 @@ impl Modification {
         Self {
             name: name.into(),
             value: None,
-            color: None,
-            background: None,
-            size: None,
             icon: None,
             src: None,
             text: None,
