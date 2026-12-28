@@ -373,8 +373,10 @@ pub struct Modification {
     #[serde(rename = "style", skip_serializing_if = "Option::is_none", default)]
     pub style: Option<std::collections::BTreeMap<String, serde_json::Value>>,
     /// Repeat the single design inside a Stack or Grid for each object. Keys name text, inline
-    /// text and image fields in the design. Missing values keep the template defaults. An empty
-    /// list clears the layout. A children replacement takes precedence over items.
+    /// text and image fields in the design. Mix plain values with objects containing text, src,
+    /// visible or style. Item styles override shared styles property by property. Missing
+    /// values keep the shared change or the template default. An empty list clears the layout.
+    /// A children replacement takes precedence over items.
     #[serde(rename = "items", skip_serializing_if = "Option::is_none", default)]
     pub items: Option<Vec<std::collections::BTreeMap<String, serde_json::Value>>>,
     /// What is in a Stack, a Grid, or a text in one of these: a text, one element, or a list of
