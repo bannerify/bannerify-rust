@@ -318,8 +318,8 @@ pub struct Modification {
     /// it.
     #[serde(rename = "color", skip_serializing_if = "Option::is_none", default)]
     pub color: Option<String>,
-    /// The fill color of a frame, rectangle or oval layer, or of the box behind a text or link
-    /// layer, for example #ff5733. It replaces a gradient or an image fill.
+    /// The fill color of a frame, image, rectangle or oval layer, or of the box behind a text
+    /// or link layer, for example #ff5733. It replaces a gradient or an image fill.
     #[serde(
         rename = "background",
         skip_serializing_if = "Option::is_none",
@@ -382,6 +382,22 @@ pub struct Modification {
     /// not have is ignored.
     #[serde(rename = "values", skip_serializing_if = "Option::is_none", default)]
     pub values: Option<std::collections::BTreeMap<String, serde_json::Value>>,
+    /// CSS properties of a Stack, Grid, text, image, frame, link, clip, icon or star. Only
+    /// supplied properties change. A null removes a property. Lengths given as numbers are in
+    /// pixels.
+    #[serde(rename = "style", skip_serializing_if = "Option::is_none", default)]
+    pub style: Option<std::collections::BTreeMap<String, serde_json::Value>>,
+    /// Repeat the single design inside a Stack or Grid for each object. Keys name text, inline
+    /// text and image fields in the design. Missing values keep the template defaults. An empty
+    /// list clears the layout. A children replacement takes precedence over items.
+    #[serde(rename = "items", skip_serializing_if = "Option::is_none", default)]
+    pub items: Option<Vec<std::collections::BTreeMap<String, serde_json::Value>>>,
+    /// What is in a Stack, a Grid, or a text in one of these: a text, one element, or a list of
+    /// them. It replaces everything in the layer. An element is { type, props }, with the name
+    /// of an HTML tag as its type and its style and children in its props, as JSON.stringify
+    /// writes it from JSX.
+    #[serde(rename = "children", skip_serializing_if = "Option::is_none", default)]
+    pub children: Option<serde_json::Value>,
 }
 
 impl Modification {
@@ -407,6 +423,9 @@ impl Modification {
             title: None,
             date: None,
             values: None,
+            style: None,
+            items: None,
+            children: None,
         }
     }
 }
